@@ -41,7 +41,6 @@ export const AuthProvider = ({ children }) => {
         full_name: record.full_name,
         permissions: parsedPermissions
       };
-      console.log('[PROFILE DEBUG2] parsed permissions:', parsedPermissions);
       setProfile(data);
       const isSuperAdmin = userEmail && SUPER_ADMINS.includes(userEmail);
       setIsAdmin(data.role === 'admin' || isSuperAdmin);

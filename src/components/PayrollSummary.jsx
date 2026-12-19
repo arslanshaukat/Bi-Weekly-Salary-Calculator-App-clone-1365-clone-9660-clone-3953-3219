@@ -158,6 +158,33 @@ const PayrollSummary = () => {
     }
   };
 
+  const handlePrint = () => {
+    const el = document.querySelector('.payroll-summary-print');
+    const styleTag = document.createElement('style');
+    styleTag.id = 'temp-landscape-print';
+    styleTag.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+    document.head.appendChild(styleTag);
+    if (el) {
+      // Measure the table in compact print layout, then pick a zoom that fits one landscape page
+      el.classList.add('ps-compact');
+      const table = el.querySelector('table');
+      const width = table ? table.scrollWidth : 0;
+      const zoom = width > 0 ? Math.min(1, 1040 / width) : 0.6;
+      el.style.setProperty('--ps-zoom', zoom.toFixed(3));
+    }
+    const cleanup = () => {
+      const tag = document.getElementById('temp-landscape-print');
+      if (tag) tag.remove();
+      if (el) {
+        el.classList.remove('ps-compact');
+        el.style.removeProperty('--ps-zoom');
+      }
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+  };
+
   return (
     <div className="max-w-full mx-auto px-4 lg:px-8 py-10 space-y-8 text-left">
       <div className="flex items-center justify-between no-print">
@@ -166,17 +193,7 @@ const PayrollSummary = () => {
         </h1>
         {loaded && (
           <button
-            onClick={() => {
-              const styleTag = document.createElement('style');
-              styleTag.id = 'temp-landscape-print';
-              styleTag.textContent = '@page { size: A4 landscape; margin: 8mm; }';
-              document.head.appendChild(styleTag);
-              window.print();
-              setTimeout(() => {
-                const tag = document.getElementById('temp-landscape-print');
-                if (tag) tag.remove();
-              }, 1000);
-            }}
+            onClick={handlePrint}
             className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg hover:bg-blue-700 transition-all flex items-center"
           >
             <SafeIcon icon={FiPrinter} className="mr-2" /> Print / Export

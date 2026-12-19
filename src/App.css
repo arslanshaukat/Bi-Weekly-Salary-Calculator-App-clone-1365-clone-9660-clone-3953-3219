@@ -97,12 +97,13 @@
   .payroll-summary-print {
     margin: 0 !important;
   }
+  .payroll-summary-print {
+    zoom: var(--ps-zoom, 0.6);
+  }
   .payroll-summary-print table {
     font-size: 9px !important;
     table-layout: auto;
-    transform: scale(0.42);
-    transform-origin: top left;
-    width: 238% !important;
+    width: max-content !important;
   }
   .payroll-summary-print {
     height: auto !important;
@@ -119,6 +120,7 @@
   }
   .payroll-summary-print th,
   .payroll-summary-print td {
+    min-width: 0 !important;
     padding: 2px 3px !important;
     white-space: nowrap;
   }
@@ -136,6 +138,19 @@
   body {
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Applied by the Print button while measuring the table for print zoom */
+.payroll-summary-print.ps-compact table {
+  font-size: 9px !important;
+  table-layout: auto;
+  width: max-content !important;
+}
+.payroll-summary-print.ps-compact th,
+.payroll-summary-print.ps-compact td {
+  padding: 2px 3px !important;
+  min-width: 0 !important;
+  white-space: nowrap;
 }
 
 /* Custom Scrollbar */
