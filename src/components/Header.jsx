@@ -64,6 +64,7 @@ const Header = () => {
     { path: '/summary', label: 'Summary', icon: FiPieChart, permission: 'manage_payroll' },
     { path: '/holidays', label: 'Holidays', icon: FiGift, permission: 'manage_payroll' },
     { path: '/payroll-summary', label: 'Payroll Sheet', icon: FiGrid, permission: 'manage_payroll' },
+    { path: '/thirteenth-month', label: '13th Month', icon: FiGift, permission: 'manage_payroll' },
   ].filter(link => {
     if (isAdmin) return true;
     return !!profile?.permissions?.[link.permission];
