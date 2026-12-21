@@ -335,7 +335,7 @@ const EmployeeDetail = () => {
                         <p className="text-sm font-black text-gray-600">
                           {record.days_present > 0
                             ? formatCurrency(Math.round((record.basic_salary / record.days_present) * 100) / 100)
-                            : '—'}
+                            : (employee?.daily_salary ? formatCurrency(employee.daily_salary) : '—')}
                           /day
                         </p>
                       </div>
