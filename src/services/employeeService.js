@@ -404,10 +404,16 @@ export const employeeService = {
       const sss = payRecord.sss_contribution || 0;
       const philhealth = payRecord.philhealth_contribution || 0;
       const pagibig = payRecord.pagibig_contribution || 0;
-      const allowances = payRecord.allowances || 0;
+      let allowances = payRecord.allowances || 0;
+      let allowanceDescription = payRecord.allowance_description || '';
+      if (String(allowanceDescription).startsWith('Daily allowance') && Number(emp.daily_allowance) > 0) {
+        allowances = Math.round(Number(emp.daily_allowance) * daysPresent * 100) / 100;
+        allowanceDescription = 'Daily allowance ' + emp.daily_allowance + ' x ' + daysPresent + ' days' + (emp.allowance_note ? ' - ' + emp.allowance_note : '');
+      }
       const otherDeductions = payRecord.other_deductions || 0;
-      const grossPay = basicSalary + otPay + regHolidayPay + specHolidayPay + allowances;
-      const netPay = Math.round((grossPay - lateDeduction - cashAdvance - totalLiabilities - sss - philhealth - pagibig - otherDeductions) * 100) / 100;
+      const undertimeDeduction = Math.round((stats.totalUndertimeMinutes || 0) * minuteRate * 100) / 100;
+      const grossPay = Math.round((basicSalary + otPay + regHolidayPay + specHolidayPay + allowances - lateDeduction - undertimeDeduction) * 100) / 100;
+      const netPay = Math.round((grossPay - cashAdvance - totalLiabilities - sss - philhealth - pagibig - otherDeductions) * 100) / 100;
       await pb.collection('pay_records').update(payRecord.id, {
         days_present: daysPresent,
         basic_salary: basicSalary,
@@ -420,6 +426,13 @@ export const employeeService = {
         thirteenth_month_days: eligible13thDays,
         thirteenth_month: thirteenthMonth,
         half_days: stats.halfDaysPresent || 0,
+        late_minutes: stats.totalLateMinutes || 0,
+        undertime_minutes: stats.totalUndertimeMinutes || 0,
+        undertime_deduction: undertimeDeduction,
+        overtime_hours: Math.round(((stats.totalOvertimeMinutes || 0) / 60) * 100) / 100,
+        early_start_minutes: stats.totalEarlyStartMinutes || 0,
+        allowances: allowances,
+        allowance_description: allowanceDescription,
       });
     } catch(e) {
       console.error('Auto-recalculate pay_record failed:', e);
@@ -453,7 +466,8 @@ export const employeeService = {
       totalOvertimeMinutes: 0,
       totalEarlyStartMinutes: 0,
       thirteenthMonthDays: 0,
-      totalRecords: attendance.length
+      totalRecords: attendance.length,
+      logs: attendance
     };
 
     attendance.forEach(log => {
